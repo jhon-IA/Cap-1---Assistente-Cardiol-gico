@@ -1,0 +1,537 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CardioIA — Assistente Cardiológico</title>
+  <style>
+    /* ── Reset e variáveis ────────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --primary:    #1a3a5c;
+      --secondary:  #2d6fa3;
+      --accent:     #e74c3c;
+      --bg:         #f0f4f8;
+      --card:       #ffffff;
+      --user-bg:    #2d6fa3;
+      --bot-bg:     #f0f4f8;
+      --text:       #2c3e50;
+      --text-light: #7f8c8d;
+      --border:     #dce4ec;
+      --shadow:     0 4px 20px rgba(0,0,0,0.08);
+      --radius:     16px;
+    }
+
+    /* ── Layout principal ─────────────────────────────────────────────── */
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .chat-container {
+      width: 100%;
+      max-width: 780px;
+      height: 95vh;
+      background: var(--card);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* ── Cabeçalho ────────────────────────────────────────────────────── */
+    .chat-header {
+      background: linear-gradient(135deg, var(--primary) 0%, var(--secondary) 100%);
+      color: white;
+      padding: 18px 24px;
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .header-icon {
+      font-size: 2rem;
+      line-height: 1;
+    }
+    .header-info h1 {
+      font-size: 1.2rem;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+    }
+    .header-info p {
+      font-size: 0.8rem;
+      opacity: 0.85;
+      margin-top: 2px;
+    }
+    .status-badge {
+      margin-left: auto;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.78rem;
+      background: rgba(255,255,255,0.15);
+      border-radius: 20px;
+      padding: 4px 12px;
+    }
+    .status-dot {
+      width: 8px; height: 8px;
+      border-radius: 50%;
+      background: #2ecc71;
+      animation: pulse 2s infinite;
+    }
+    @keyframes pulse {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    /* ── Aviso de emergência ──────────────────────────────────────────── */
+    .emergency-banner {
+      background: #fff3cd;
+      border-left: 4px solid #ffc107;
+      padding: 8px 20px;
+      font-size: 0.8rem;
+      color: #856404;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    /* ── Área de mensagens ────────────────────────────────────────────── */
+    .chat-messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      scroll-behavior: smooth;
+    }
+    .chat-messages::-webkit-scrollbar { width: 5px; }
+    .chat-messages::-webkit-scrollbar-track { background: transparent; }
+    .chat-messages::-webkit-scrollbar-thumb { background: var(--border); border-radius: 4px; }
+
+    /* ── Bolhas de mensagem ───────────────────────────────────────────── */
+    .message {
+      display: flex;
+      gap: 10px;
+      max-width: 85%;
+      animation: fadeSlide 0.25s ease;
+    }
+    @keyframes fadeSlide {
+      from { opacity: 0; transform: translateY(8px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .message.user  { align-self: flex-end; flex-direction: row-reverse; }
+    .message.bot   { align-self: flex-start; }
+
+    .avatar {
+      width: 36px; height: 36px;
+      border-radius: 50%;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.1rem;
+      flex-shrink: 0;
+    }
+    .message.bot  .avatar { background: var(--primary); color: white; }
+    .message.user .avatar { background: var(--secondary); color: white; }
+
+    .bubble {
+      padding: 12px 16px;
+      border-radius: 18px;
+      line-height: 1.55;
+      font-size: 0.9rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+    }
+    .message.bot  .bubble {
+      background: var(--bot-bg);
+      border-bottom-left-radius: 4px;
+      border: 1px solid var(--border);
+      color: var(--text);
+    }
+    .message.user .bubble {
+      background: var(--user-bg);
+      color: white;
+      border-bottom-right-radius: 4px;
+    }
+    .message.emergency .bubble {
+      background: #fef0f0;
+      border: 1.5px solid #e74c3c;
+      color: #c0392b;
+    }
+
+    /* Renderização markdown simplificado */
+    .bubble strong { font-weight: 700; }
+    .bubble em { font-style: italic; }
+
+    /* Timestamp */
+    .timestamp {
+      font-size: 0.68rem;
+      color: var(--text-light);
+      margin-top: 3px;
+      text-align: right;
+    }
+    .message.bot .timestamp { text-align: left; padding-left: 46px; }
+    .message.user .timestamp { text-align: right; padding-right: 46px; }
+
+    /* ── Typing indicator ─────────────────────────────────────────────── */
+    .typing-indicator {
+      display: flex; gap: 10px; align-self: flex-start;
+      align-items: center;
+    }
+    .typing-indicator .avatar { background: var(--primary); color: white; }
+    .dots { display: flex; gap: 4px; padding: 12px 16px;
+            background: var(--bot-bg); border: 1px solid var(--border);
+            border-radius: 18px; border-bottom-left-radius: 4px; }
+    .dot {
+      width: 8px; height: 8px; background: var(--secondary);
+      border-radius: 50%; animation: bounce 1.2s infinite;
+    }
+    .dot:nth-child(2) { animation-delay: 0.2s; }
+    .dot:nth-child(3) { animation-delay: 0.4s; }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50%       { transform: translateY(-6px); }
+    }
+
+    /* ── Chips de sugestão ────────────────────────────────────────────── */
+    .suggestions {
+      display: flex; flex-wrap: wrap; gap: 8px;
+      padding: 0 20px 10px;
+    }
+    .chip {
+      background: transparent;
+      border: 1.5px solid var(--secondary);
+      color: var(--secondary);
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.78rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: inherit;
+    }
+    .chip:hover {
+      background: var(--secondary);
+      color: white;
+    }
+
+    /* ── Área de input ────────────────────────────────────────────────── */
+    .chat-input-area {
+      border-top: 1px solid var(--border);
+      padding: 14px 20px;
+      background: white;
+    }
+    .input-row {
+      display: flex; gap: 10px; align-items: flex-end;
+    }
+    #messageInput {
+      flex: 1;
+      border: 1.5px solid var(--border);
+      border-radius: 24px;
+      padding: 10px 18px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--text);
+      resize: none;
+      outline: none;
+      max-height: 100px;
+      line-height: 1.4;
+      transition: border-color 0.2s;
+    }
+    #messageInput:focus { border-color: var(--secondary); }
+    #messageInput::placeholder { color: var(--text-light); }
+
+    #sendBtn {
+      width: 44px; height: 44px;
+      border-radius: 50%;
+      background: var(--secondary);
+      color: white;
+      border: none;
+      cursor: pointer;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 1.2rem;
+      transition: background 0.2s, transform 0.1s;
+      flex-shrink: 0;
+    }
+    #sendBtn:hover  { background: var(--primary); }
+    #sendBtn:active { transform: scale(0.92); }
+    #sendBtn:disabled { background: var(--border); cursor: not-allowed; }
+
+    .input-hint {
+      font-size: 0.72rem;
+      color: var(--text-light);
+      margin-top: 6px;
+      text-align: center;
+    }
+
+    /* ── Intent badge ─────────────────────────────────────────────────── */
+    .intent-badge {
+      display: inline-block;
+      font-size: 0.65rem;
+      background: rgba(45,111,163,0.12);
+      color: var(--secondary);
+      border-radius: 10px;
+      padding: 2px 8px;
+      margin-top: 4px;
+      font-family: monospace;
+    }
+  </style>
+</head>
+<body>
+
+<div class="chat-container">
+
+  <!-- Cabeçalho -->
+  <div class="chat-header">
+    <div class="header-icon">🫀</div>
+    <div class="header-info">
+      <h1>CardioIA</h1>
+      <p>Assistente Cardiológico Inteligente</p>
+    </div>
+    <div class="status-badge">
+      <div class="status-dot"></div>
+      Online
+    </div>
+  </div>
+
+  <!-- Aviso de emergência -->
+  <div class="emergency-banner">
+    ⚠️ <strong>Em caso de emergência cardíaca, ligue imediatamente para o SAMU: 192</strong>
+  </div>
+
+  <!-- Mensagens -->
+  <div class="chat-messages" id="chatMessages"></div>
+
+  <!-- Sugestões -->
+  <div class="suggestions" id="suggestions">
+    <button class="chip" onclick="sendSuggestion('Olá, preciso de ajuda')">👋 Iniciar conversa</button>
+    <button class="chip" onclick="sendSuggestion('Estou sentindo palpitações')">❤️ Sintomas</button>
+    <button class="chip" onclick="sendSuggestion('Informações sobre medicamentos')">💊 Medicamentos</button>
+    <button class="chip" onclick="sendSuggestion('Quero agendar uma consulta')">📅 Consulta</button>
+    <button class="chip" onclick="sendSuggestion('Como cuidar do meu coração?')">🌱 Prevenção</button>
+  </div>
+
+  <!-- Input -->
+  <div class="chat-input-area">
+    <div class="input-row">
+      <textarea
+        id="messageInput"
+        rows="1"
+        placeholder="Digite sua mensagem..."
+        onkeydown="handleKeyDown(event)"
+        oninput="autoResize(this)"
+      ></textarea>
+      <button id="sendBtn" onclick="sendMessage()" title="Enviar mensagem">➤</button>
+    </div>
+    <p class="input-hint">Este assistente fornece informações gerais — não substitui consulta médica.</p>
+  </div>
+
+</div>
+
+<script>
+  // ────────────────────────────────────────────────────────────────────────────
+  // CONFIGURAÇÃO
+  // ────────────────────────────────────────────────────────────────────────────
+  const API_BASE = "http://localhost:5000/api";
+  let sessionId = null;
+  let isWaiting = false;
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // INICIALIZAÇÃO
+  // ────────────────────────────────────────────────────────────────────────────
+  async function init() {
+    try {
+      const res = await fetch(`${API_BASE}/session`, { method: "POST" });
+      const data = await res.json();
+      sessionId = data.session_id;
+      appendBotMessage(
+        "Olá! Sou o CardioIA, seu assistente cardiológico virtual. 💙\n\n" +
+        "Estou aqui para orientá-lo sobre saúde cardiovascular. " +
+        "Posso ajudá-lo com sintomas, medicamentos, agendamento de consultas e muito mais.\n\n" +
+        "⚠️ Lembre-se: em caso de emergência, ligue para o SAMU (192).\n\n" +
+        "Como posso ajudá-lo hoje?",
+        "saudacao"
+      );
+    } catch (err) {
+      appendBotMessage(
+        "⚠️ Não foi possível conectar ao servidor.\n\n" +
+        "Certifique-se de que o backend Flask está rodando:\n" +
+        "  cd backend && python app.py\n\n" +
+        "Em caso de emergência: SAMU 192",
+        "fallback"
+      );
+    }
+  }
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // ENVIO DE MENSAGEM
+  // ────────────────────────────────────────────────────────────────────────────
+  async function sendMessage() {
+    const input = document.getElementById("messageInput");
+    const text = input.value.trim();
+    if (!text || isWaiting) return;
+
+    input.value = "";
+    autoResize(input);
+    appendUserMessage(text);
+    showTyping();
+    isWaiting = true;
+    document.getElementById("sendBtn").disabled = true;
+
+    try {
+      if (!sessionId) {
+        const sRes = await fetch(`${API_BASE}/session`, { method: "POST" });
+        const sData = await sRes.json();
+        sessionId = sData.session_id;
+      }
+
+      const res = await fetch(`${API_BASE}/message`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ session_id: sessionId, message: text })
+      });
+      const data = await res.json();
+
+      hideTyping();
+      appendBotMessage(data.response, data.intent, data.confidence);
+
+    } catch (err) {
+      hideTyping();
+      appendBotMessage("Ocorreu um erro de comunicação. Verifique se o backend está ativo.", "fallback");
+    }
+
+    isWaiting = false;
+    document.getElementById("sendBtn").disabled = false;
+    document.getElementById("messageInput").focus();
+  }
+
+  function sendSuggestion(text) {
+    document.getElementById("messageInput").value = text;
+    sendMessage();
+  }
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // RENDERIZAÇÃO DE MENSAGENS
+  // ────────────────────────────────────────────────────────────────────────────
+  function appendUserMessage(text) {
+    const container = document.getElementById("chatMessages");
+    const now = formatTime();
+
+    const msg = document.createElement("div");
+    msg.className = "message user";
+    msg.innerHTML = `
+      <div>
+        <div class="bubble">${escHtml(text)}</div>
+      </div>
+      <div class="avatar">👤</div>
+    `;
+    container.appendChild(msg);
+
+    const ts = document.createElement("div");
+    ts.className = "timestamp";
+    ts.textContent = now;
+    container.appendChild(ts);
+
+    scrollBottom();
+  }
+
+  function appendBotMessage(text, intent, confidence) {
+    const container = document.getElementById("chatMessages");
+    const isEmergency = intent === "emergencia";
+    const formattedText = renderMarkdown(text);
+
+    const msg = document.createElement("div");
+    msg.className = `message bot${isEmergency ? " emergency" : ""}`;
+    msg.innerHTML = `
+      <div class="avatar">🫀</div>
+      <div>
+        <div class="bubble">${formattedText}</div>
+        ${intent && intent !== "fallback"
+          ? `<span class="intent-badge">${intent}${confidence ? ` · ${(confidence*100).toFixed(0)}%` : ""}</span>`
+          : ""}
+      </div>
+    `;
+    container.appendChild(msg);
+
+    const ts = document.createElement("div");
+    ts.className = "timestamp";
+    ts.textContent = formatTime();
+    container.appendChild(ts);
+
+    scrollBottom();
+  }
+
+  // ── Typing indicator ────────────────────────────────────────────────────────
+  let typingEl = null;
+  function showTyping() {
+    const container = document.getElementById("chatMessages");
+    typingEl = document.createElement("div");
+    typingEl.className = "typing-indicator";
+    typingEl.id = "typingIndicator";
+    typingEl.innerHTML = `
+      <div class="avatar">🫀</div>
+      <div class="dots">
+        <div class="dot"></div>
+        <div class="dot"></div>
+        <div class="dot"></div>
+      </div>
+    `;
+    container.appendChild(typingEl);
+    scrollBottom();
+  }
+  function hideTyping() {
+    const el = document.getElementById("typingIndicator");
+    if (el) el.remove();
+  }
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // UTILITÁRIOS
+  // ────────────────────────────────────────────────────────────────────────────
+  function renderMarkdown(text) {
+    return escHtml(text)
+      .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+      .replace(/\*(.+?)\*/g, "<em>$1</em>")
+      .replace(/^(•\s.+)$/gm, '<span style="padding-left:8px">$1</span>')
+      .replace(/\n/g, "<br>");
+  }
+
+  function escHtml(str) {
+    return str
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;");
+  }
+
+  function formatTime() {
+    return new Date().toLocaleTimeString("pt-BR", { hour: "2-digit", minute: "2-digit" });
+  }
+
+  function scrollBottom() {
+    const c = document.getElementById("chatMessages");
+    c.scrollTop = c.scrollHeight;
+  }
+
+  function handleKeyDown(e) {
+    if (e.key === "Enter" && !e.shiftKey) {
+      e.preventDefault();
+      sendMessage();
+    }
+  }
+
+  function autoResize(el) {
+    el.style.height = "auto";
+    el.style.height = Math.min(el.scrollHeight, 100) + "px";
+  }
+
+  // ────────────────────────────────────────────────────────────────────────────
+  // START
+  // ────────────────────────────────────────────────────────────────────────────
+  init();
+</script>
+
+</body>
+</html>

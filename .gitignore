@@ -1,0 +1,8 @@
+__pycache__/
+*.pyc
+*.db
+*.db-journal
+logs_execucao.json
+alertas_nao_rel.json
+resultados_extracao.json
+.env

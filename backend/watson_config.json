@@ -1,0 +1,244 @@
+{
+  "name": "CardioIA - Assistente Cardiológico",
+  "description": "Assistente conversacional para suporte cardiológico inicial - Fase 5 CardioIA",
+  "language": "pt-br",
+  "intents": [
+    {
+      "intent": "saudacao",
+      "description": "O usuário cumprimenta o assistente ou inicia uma conversa",
+      "examples": [
+        {"text": "Olá"},
+        {"text": "Bom dia"},
+        {"text": "Boa tarde"},
+        {"text": "Oi, tudo bem?"},
+        {"text": "Olá, preciso de ajuda"},
+        {"text": "Hey, pode me ajudar?"},
+        {"text": "Boa noite"},
+        {"text": "Como vai?"}
+      ]
+    },
+    {
+      "intent": "emergencia",
+      "description": "O usuário descreve sintomas de emergência cardíaca",
+      "examples": [
+        {"text": "Estou com dor no peito"},
+        {"text": "Acho que estou tendo um infarto"},
+        {"text": "Não consigo respirar"},
+        {"text": "Meu coração está acelerado demais"},
+        {"text": "Estou sentindo aperto no peito e falta de ar"},
+        {"text": "Socorro, dor no peito severa"},
+        {"text": "Estou quase desmaiando com dor no peito"},
+        {"text": "Taquicardia severa"}
+      ]
+    },
+    {
+      "intent": "sintomas",
+      "description": "O usuário descreve sintomas cardíacos não emergenciais",
+      "examples": [
+        {"text": "Estou sentindo palpitações"},
+        {"text": "Tenho tontura frequente"},
+        {"text": "Sinto cansaço excessivo"},
+        {"text": "Meu coração bate de forma irregular"},
+        {"text": "Tenho inchaço nos pés"},
+        {"text": "Sinto pressão no peito às vezes"},
+        {"text": "Minha pressão está alta"},
+        {"text": "Acordo cansado mesmo dormindo bem"}
+      ]
+    },
+    {
+      "intent": "medicamentos",
+      "description": "O usuário pergunta sobre medicamentos cardiovasculares",
+      "examples": [
+        {"text": "O que é Metoprolol?"},
+        {"text": "Posso tomar Losartana com Captopril?"},
+        {"text": "Qual a dose da Aspirina para o coração?"},
+        {"text": "Para que serve Atenolol?"},
+        {"text": "Informações sobre anticoagulantes"},
+        {"text": "Meu médico receitou Warfarina"},
+        {"text": "O que são betabloqueadores?"},
+        {"text": "Tenho dúvida sobre minha medicação"}
+      ]
+    },
+    {
+      "intent": "agendamento",
+      "description": "O usuário quer agendar ou marcar uma consulta",
+      "examples": [
+        {"text": "Quero marcar uma consulta"},
+        {"text": "Como agendar com o cardiologista?"},
+        {"text": "Preciso de um horário disponível"},
+        {"text": "Quando posso consultar um médico?"},
+        {"text": "Quero uma consulta cardiológica"},
+        {"text": "Como marcar pelo plano de saúde?"},
+        {"text": "Próxima consulta disponível"}
+      ]
+    },
+    {
+      "intent": "resultados",
+      "description": "O usuário quer entender resultados de exames cardíacos",
+      "examples": [
+        {"text": "O que significa meu ECG?"},
+        {"text": "Meu ecocardiograma deu alterado"},
+        {"text": "Preciso entender meu exame de Holter"},
+        {"text": "O que é MAPA de pressão?"},
+        {"text": "Meu eletrocardiograma mostrou arritmia"},
+        {"text": "Como interpretar meu laudo cardíaco?"},
+        {"text": "Resultado do teste ergométrico"}
+      ]
+    },
+    {
+      "intent": "orientacoes",
+      "description": "O usuário quer dicas de estilo de vida e prevenção cardiovascular",
+      "examples": [
+        {"text": "Como cuidar do meu coração?"},
+        {"text": "Quais exercícios posso fazer?"},
+        {"text": "Como ter uma dieta cardioprotetora?"},
+        {"text": "Dicas para controlar a pressão naturalmente"},
+        {"text": "Posso praticar esportes com problema cardíaco?"},
+        {"text": "Como prevenir doenças do coração?"},
+        {"text": "Hábitos saudáveis para o coração"}
+      ]
+    },
+    {
+      "intent": "despedida",
+      "description": "O usuário encerra a conversa",
+      "examples": [
+        {"text": "Obrigado pela ajuda"},
+        {"text": "Tchau"},
+        {"text": "Até mais"},
+        {"text": "Adeus"},
+        {"text": "Obrigada, até logo"},
+        {"text": "Encerrar conversa"},
+        {"text": "Até a próxima"}
+      ]
+    },
+    {
+      "intent": "ajuda",
+      "description": "O usuário quer saber o que o assistente pode fazer",
+      "examples": [
+        {"text": "O que você pode fazer?"},
+        {"text": "Como funciona esse assistente?"},
+        {"text": "Me ajuda?"},
+        {"text": "Não sei o que perguntar"},
+        {"text": "Quais são suas capacidades?"},
+        {"text": "Menu de opções"}
+      ]
+    }
+  ],
+  "entities": [
+    {
+      "entity": "sintomas_cardiacos",
+      "description": "Sintomas relacionados a condições cardíacas",
+      "values": [
+        {"value": "dor_no_peito", "synonyms": ["dor no peito", "aperto no peito", "pressão no peito"]},
+        {"value": "palpitacao", "synonyms": ["palpitação", "coração acelerado", "taquicardia"]},
+        {"value": "bradicardia", "synonyms": ["coração lento", "bradicardia", "pulso lento"]},
+        {"value": "arritmia", "synonyms": ["arritmia", "batimento irregular", "fibrilação"]},
+        {"value": "falta_de_ar", "synonyms": ["falta de ar", "dispneia", "dificuldade para respirar"]},
+        {"value": "tontura", "synonyms": ["tontura", "vertigem", "desequilíbrio"]},
+        {"value": "inchaco", "synonyms": ["inchaço", "edema", "inchaço nos pés"]}
+      ]
+    },
+    {
+      "entity": "medicamentos_cardiacos",
+      "description": "Medicamentos usados em cardiologia",
+      "values": [
+        {"value": "betabloqueador", "synonyms": ["metoprolol", "atenolol", "carvedilol", "propranolol"]},
+        {"value": "ieca", "synonyms": ["captopril", "enalapril", "ramipril", "lisinopril"]},
+        {"value": "bra", "synonyms": ["losartana", "valsartana", "irbesartana"]},
+        {"value": "anticoagulante", "synonyms": ["warfarina", "clopidogrel", "rivaroxabana", "dabigatrana"]},
+        {"value": "estatina", "synonyms": ["atorvastatina", "sinvastatina", "rosuvastatina"]},
+        {"value": "diuretico", "synonyms": ["furosemida", "hidroclorotiazida", "espironolactona"]}
+      ]
+    }
+  ],
+  "dialog_nodes": [
+    {
+      "dialog_node": "node_saudacao",
+      "title": "Saudação",
+      "conditions": "#saudacao",
+      "output": {
+        "generic": [{"response_type": "text", "values": [{"text": "Olá! Sou o CardioIA. Como posso ajudá-lo?"}]}]
+      },
+      "next_step": {"behavior": "listen"}
+    },
+    {
+      "dialog_node": "node_emergencia",
+      "title": "Emergência Cardíaca",
+      "conditions": "#emergencia",
+      "output": {
+        "generic": [{"response_type": "text", "values": [{"text": "⚠️ EMERGÊNCIA! Ligue SAMU 192 imediatamente!"}]}]
+      },
+      "next_step": {"behavior": "listen"}
+    },
+    {
+      "dialog_node": "node_sintomas",
+      "title": "Consulta de Sintomas",
+      "conditions": "#sintomas",
+      "output": {
+        "generic": [{"response_type": "text", "values": [{"text": "Descreva seus sintomas para orientação."}]}]
+      },
+      "next_step": {"behavior": "listen"}
+    },
+    {
+      "dialog_node": "node_medicamentos",
+      "title": "Informações sobre Medicamentos",
+      "conditions": "#medicamentos",
+      "output": {
+        "generic": [{"response_type": "text", "values": [{"text": "Posso informar sobre medicamentos cardiovasculares."}]}]
+      },
+      "next_step": {"behavior": "listen"}
+    },
+    {
+      "dialog_node": "node_agendamento",
+      "title": "Agendamento de Consulta",
+      "conditions": "#agendamento",
+      "output": {
+        "generic": [{"response_type": "text", "values": [{"text": "Vou ajudá-lo a agendar sua consulta."}]}]
+      },
+      "next_step": {"behavior": "listen"}
+    },
+    {
+      "dialog_node": "node_resultados",
+      "title": "Interpretação de Exames",
+      "conditions": "#resultados",
+      "output": {
+        "generic": [{"response_type": "text", "values": [{"text": "Posso ajudá-lo a entender seus exames."}]}]
+      },
+      "next_step": {"behavior": "listen"}
+    },
+    {
+      "dialog_node": "node_orientacoes",
+      "title": "Orientações de Saúde",
+      "conditions": "#orientacoes",
+      "output": {
+        "generic": [{"response_type": "text", "values": [{"text": "Aqui estão dicas para um coração saudável."}]}]
+      },
+      "next_step": {"behavior": "listen"}
+    },
+    {
+      "dialog_node": "node_despedida",
+      "title": "Despedida",
+      "conditions": "#despedida",
+      "output": {
+        "generic": [{"response_type": "text", "values": [{"text": "Até logo! Cuide-se bem!"}]}]
+      },
+      "next_step": {"behavior": "end"}
+    },
+    {
+      "dialog_node": "node_fallback",
+      "title": "Fallback / Não entendido",
+      "conditions": "anything_else",
+      "output": {
+        "generic": [{"response_type": "text", "values": [{"text": "Desculpe, não entendi. Poderia reformular?"}]}]
+      },
+      "next_step": {"behavior": "listen"}
+    }
+  ],
+  "metadata": {
+    "project": "CardioIA",
+    "phase": "5",
+    "course": "Processamento de Linguagem Natural / Chatbots & Virtual Agents",
+    "created": "2026-03-25",
+    "version": "1.0.0"
+  }
+}
